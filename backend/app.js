@@ -6,6 +6,17 @@ const fs = require("fs");
 
 const app = express();
 
+app.use((req, res, next) => {
+    const started = Date.now();
+    res.on("finish", () => {
+        if (req.path !== "/health") {
+            console.log(`[QA] ${req.method} ${res.statusCode} ` +
+                        `${Date.now() - started}ms`);
+        }
+    });
+    next();
+});
+
 app.use(cors());
 app.use(express.json());
 
