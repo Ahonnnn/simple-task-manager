@@ -2,6 +2,7 @@
 const express = require("express");
 const cors = require("cors");
 const { Pool } = require("pg");
+const fs = require("fs");
 
 const app = express();
 
@@ -199,6 +200,55 @@ app.get("/health", async (req, res) => {
         });
     }
 });
+
+
+// Endpoint demonstrasi Secret Files
+app.get("/api/secret-status", (req, res) => {
+    try {
+        // Lokasi Secret File pada server Render
+        const secretPath = "/etc/secrets/config.json";
+
+        // Membaca file konfigurasi
+        const fileContent = fs.readFileSync(
+            secretPath,
+            "utf8"
+        );
+
+        // Mengubah JSON menjadi object JavaScript
+        const config = JSON.parse(fileContent);
+
+        // Memastikan API Key tersedia
+        const hasApiKey =
+            typeof config.api_key === "string" &&
+            config.api_key.trim().length > 0;
+
+        if (!hasApiKey) {
+            return res.status(503).json({
+                status: "error",
+                message: "Secret configuration incomplete"
+            });
+        }
+
+        // Mengirim informasi yang aman ditampilkan
+        res.status(200).json({
+            status: "success",
+            message: "Secret file successfully loaded",
+            service: config.service,
+            notification_enabled: config.notification_enabled,
+            max_tasks: config.max_tasks,
+            api_key_available: hasApiKey
+        });
+
+    } catch (error) {
+        console.error("Failed to load secret configuration");
+
+        res.status(503).json({
+            status: "error",
+            message: "Secret file unavailable or invalid"
+        });
+    }
+});
+
 
 // Menjalankan server setelah database siap
 async function startServer() {
