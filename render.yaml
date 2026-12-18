@@ -5,3 +5,5 @@ services:
     rootDir: infra-demo
     buildCommand: node build.js
     staticPublishPath: .
+    envVars:
+      - fromGroup: task-team-shared
