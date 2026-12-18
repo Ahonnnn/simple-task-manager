@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: infra-task-demo-papoy
+    runtime: static
+    rootDir: infra-demo
+    buildCommand: node build.js
+    staticPublishPath: .
